@@ -107,6 +107,10 @@ def register_new_device_callback(hass: HomeAssistant) -> None:
             signal = f"{SIGNAL_ADD_ENTITIES}_{platform}"
             dispatcher_send(hass, signal, {"address": device.address, "groups": groups})
         add_insteon_events(hass, device)
+        # Read the engine version, settings and links now rather than at the
+        # next start. A battery device queues the reads until it wakes up.
+        await device.async_read_config()
+        await devices.async_save(workdir=hass.config.config_dir)
 
     devices.subscribe(async_new_insteon_device, force_strong_ref=True)
 

@@ -11,6 +11,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 
+from .conftest import async_add_new_keypadlinc
 from .const import MOCK_USER_INPUT_PLM
 from .mock_devices import MockDevices
 
@@ -97,3 +98,15 @@ async def test_action_not_loaded(hass: HomeAssistant) -> None:
         await hass.services.async_call(
             DOMAIN, InsteonService.PRINT_IM_ALL_LINK_DATABASE, {}, blocking=True
         )
+
+
+async def test_new_device_is_read(
+    hass: HomeAssistant, property_devices: MockDevices
+) -> None:
+    """Test a device added after the start is read and saved right away."""
+    device = await async_add_new_keypadlinc(hass, property_devices)
+
+    device.async_status.assert_awaited_once()
+    device.async_read_config.assert_awaited_once()
+    # Once when it is added, once more after it is read
+    assert property_devices.async_save.await_count == 2

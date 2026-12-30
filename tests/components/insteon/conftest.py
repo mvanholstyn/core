@@ -60,6 +60,7 @@ async def async_add_new_keypadlinc(hass: HomeAssistant, devices: MockDevices) ->
         address, 0x02, 0x00, 0x00, f"Device {NEW_KEYPADLINC_ADDRESS}", "6"
     )
     device.async_status = AsyncMock()
+    device.async_read_config = AsyncMock()
     devices._devices[address] = device
     for subscription in devices.subscribe.call_args_list:
         subscription.args[0](address=address, action=DeviceAction.ADDED)
